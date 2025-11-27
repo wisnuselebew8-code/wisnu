@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Payment</title>
+<link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+<style>
+body { font-family: 'Poppins', sans-serif; background: linear-gradient(135deg,#c8e5ff 0%,#ffffff 100%); padding: 20px; }
+.card { background: white; padding: 20px; border-radius: 14px; box-shadow: 0 4px 15px rgba(0,0,0,0.15); margin-top: 20px; }
+.btn { font-weight: bold; cursor: pointer; margin-bottom: 10px; border-radius: 8px; transition: all 0.3s ease; }
+.btn:hover { transform: scale(1.03); }
+</style>
+</head>
+<body>
+
+<div class="card max-w-md mx-auto text-center">
+  <h2 class="text-xl font-bold mb-4">Metode Pembayaran</h2>
+  <select id="methodSelect" class="w-full border rounded px-3 py-2 mb-4">
+    <option value="qris">QRIS</option>
+    <option value="dana">DANA</option>
+    <option value="gopay">GoPay</option>
+  </select>
+
+  <div id="div-qris" class="hidden card text-center">
+    <h2 class="font-bold mb-2">QRIS</h2>
+    <p id="product-qris"></p>
+    <p id="price-qris"></p>
+    <img src="https://smail.my.id/cloud/DphoIyQW1" class="mx-auto w-64 h-64 object-contain mb-2"/>
+    <button class="btn w-full bg-green-600 text-white py-2 rounded" id="btnQrisDone">Selesai</button>
+  </div>
+
+  <div id="div-dana" class="hidden card text-center">
+    <h2 class="font-bold mb-2">DANA</h2>
+    <p id="product-dana"></p>
+    <p id="price-dana"></p>
+    <div class="border p-2 mb-2">085860605722</div>
+    <button class="btn w-full bg-green-600 text-white py-2 rounded" id="btnDanaDone">Selesai</button>
+  </div>
+
+  <div id="div-gopay" class="hidden card text-center">
+    <h2 class="font-bold mb-2">GoPay</h2>
+    <p id="product-gopay"></p>
+    <p id="price-gopay"></p>
+    <div class="border p-2 mb-2">085860605722</div>
+    <button class="btn w-full bg-green-600 text-white py-2 rounded" id="btnGopayDone">Selesai</button>
+  </div>
+</div>
+
+<script>
+// Ambil data produk dari URL
+const urlParams = new URLSearchParams(window.location.search);
+const productName = decodeURIComponent(urlParams.get("paket") || "Robux 1000");
+const productPrice = parseInt(urlParams.get("harga")) || 20000;
+
+// Tampilkan produk sesuai metode
+function showMethod(method){
+  document.getElementById('div-qris').classList.add('hidden');
+  document.getElementById('div-dana').classList.add('hidden');
+  document.getElementById('div-gopay').classList.add('hidden');
+
+  if(method==='qris'){
+    document.getElementById('div-qris').classList.remove('hidden');
+    document.getElementById('product-qris').innerText = `Produk: ${productName}`;
+    document.getElementById('price-qris').innerText = `Nominal: Rp ${productPrice.toLocaleString()}`;
+  }
+  if(method==='dana'){
+    document.getElementById('div-dana').classList.remove('hidden');
+    document.getElementById('product-dana').innerText = `Produk: ${productName}`;
+    document.getElementById('price-dana').innerText = `Nominal: Rp ${productPrice.toLocaleString()}`;
+  }
+  if(method==='gopay'){
+    document.getElementById('div-gopay').classList.remove('hidden');
+    document.getElementById('product-gopay').innerText = `Produk: ${productName}`;
+    document.getElementById('price-gopay').innerText = `Nominal: Rp ${productPrice.toLocaleString()}`;
+  }
+}
+
+// Event change metode
+document.getElementById('methodSelect').addEventListener('change', (e)=>{
+  showMethod(e.target.value);
+});
+showMethod(document.getElementById('methodSelect').value);
+
+// Tombol Selesai → redirect ke wa.html
+function redirectWA(){
+  const waHTML = `wa.html?paket=${encodeURIComponent(productName)}&harga=${productPrice}`;
+  window.location.href = waHTML;
+}
+
+document.getElementById('btnQrisDone').onclick = redirectWA;
+document.getElementById('btnDanaDone').onclick = redirectWA;
+document.getElementById('btnGopayDone').onclick = redirectWA;
+</script>
+
+</body>
+</html>
