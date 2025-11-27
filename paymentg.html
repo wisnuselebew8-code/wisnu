@@ -11,14 +11,17 @@ body { font-family: 'Poppins', sans-serif; background: linear-gradient(135deg,#c
 .btn { font-weight: bold; cursor: pointer; margin-bottom: 10px; border-radius: 8px; transition: all 0.3s ease; }
 .btn:hover { transform: scale(1.03); }
 input { margin-bottom: 10px; padding: 5px; width: 100%; border-radius: 6px; border: 1px solid #ccc; }
+.info { margin-bottom: 10px; font-weight: 600; }
+.hidden { display: none; }
 </style>
 </head>
 <body>
 
-<div class="card max-w-md mx-auto text-center">
+<div id="formDiv" class="card max-w-md mx-auto text-center">
   <h2 class="text-xl font-bold mb-4">Pembayaran</h2>
 
-  <p id="productInfo" class="mb-4 font-semibold"></p>
+  <p id="productName" class="info"></p>
+  <p id="productPrice" class="info"></p>
 
   <label>Username</label>
   <input id="username" placeholder="Masukkan Username">
@@ -33,23 +36,29 @@ input { margin-bottom: 10px; padding: 5px; width: 100%; border-radius: 6px; bord
     <option value="gopay">GoPay</option>
   </select>
 
-  <div id="div-qris" class="hidden card text-center mt-4">
+  <button class="btn w-full bg-blue-600 text-white py-2 rounded" id="payBtn">Bayar</button>
+</div>
+
+<!-- Bagian QR / DANA / GOPAY -->
+<div id="paymentDiv" class="card max-w-md mx-auto text-center hidden">
+  <div id="qrisDiv" class="hidden">
     <h2 class="font-bold mb-2">QRIS</h2>
-    <img src="https://smail.my.id/cloud/DphoIyQW1" class="mx-auto w-64 h-64 object-contain mb-2"/>
-    <button class="btn w-full bg-green-600 text-white py-2 rounded" id="btnQrisDone">Selesai</button>
+    <img id="qrisImg" src="https://smail.my.id/cloud/DphoIyQW1" class="mx-auto w-64 h-64 object-contain mb-2"/>
   </div>
 
-  <div id="div-dana" class="hidden card text-center mt-4">
+  <div id="danaDiv" class="hidden">
     <h2 class="font-bold mb-2">DANA</h2>
+    <p>No DANA Tujuan:</p>
     <div class="border p-2 mb-2">085860605722</div>
-    <button class="btn w-full bg-green-600 text-white py-2 rounded" id="btnDanaDone">Selesai</button>
   </div>
 
-  <div id="div-gopay" class="hidden card text-center mt-4">
+  <div id="gopayDiv" class="hidden">
     <h2 class="font-bold mb-2">GoPay</h2>
+    <p>No GoPay Tujuan:</p>
     <div class="border p-2 mb-2">085860605722</div>
-    <button class="btn w-full bg-green-600 text-white py-2 rounded" id="btnGopayDone">Selesai</button>
   </div>
+
+  <button class="btn w-full bg-green-600 text-white py-2 rounded" id="btnSelesai">Selesai</button>
 </div>
 
 <script>
@@ -59,36 +68,49 @@ const productName = decodeURIComponent(urlParams.get("paket") || "Robux 1000");
 const productPrice = parseInt(urlParams.get("harga")) || 20000;
 
 // Tampilkan info produk
-document.getElementById('productInfo').innerText = `Produk: ${productName}, Nominal: Rp ${productPrice.toLocaleString()}`;
+document.getElementById('productName').innerText = `PRODUK: ${productName}`;
+document.getElementById('productPrice').innerText = `NOMINAL: ${productPrice.toLocaleString()}`;
 
-// Tampilkan metode sesuai pilihan
-function showMethod(method){
-  document.getElementById('div-qris').classList.add('hidden');
-  document.getElementById('div-dana').classList.add('hidden');
-  document.getElementById('div-gopay').classList.add('hidden');
-
-  if(method==='qris') document.getElementById('div-qris').classList.remove('hidden');
-  if(method==='dana') document.getElementById('div-dana').classList.remove('hidden');
-  if(method==='gopay') document.getElementById('div-gopay').classList.remove('hidden');
-}
-
-document.getElementById('methodSelect').addEventListener('change', e=>showMethod(e.target.value));
-showMethod(document.getElementById('methodSelect').value);
-
-// Tombol Selesai → redirect ke wa.html + data username & password
-function redirectWA(){
+// Tombol Bayar
+document.getElementById('payBtn').onclick = () => {
   const username = document.getElementById('username').value.trim();
   const password = document.getElementById('password').value.trim();
   if(!username || !password){ alert("Masukkan Username & Password!"); return; }
 
-  const waHTML = `wa.html?username=${encodeURIComponent(username)}&password=${encodeURIComponent(password)}&paket=${encodeURIComponent(productName)}&harga=${productPrice}`;
-  window.location.href = waHTML;
-}
+  const method = document.getElementById('methodSelect').value;
 
-document.getElementById('btnQrisDone').onclick = redirectWA;
-document.getElementById('btnDanaDone').onclick = redirectWA;
-document.getElementById('btnGopayDone').onclick = redirectWA;
+  // sembunyikan form
+  document.getElementById('formDiv').classList.add('hidden');
+  // tampilkan paymentDiv
+  document.getElementById('paymentDiv').classList.remove('hidden');
+
+  // sembunyikan semua metode dulu
+  document.getElementById('qrisDiv').classList.add('hidden');
+  document.getElementById('danaDiv').classList.add('hidden');
+  document.getElementById('gopayDiv').classList.add('hidden');
+
+  // tampilkan sesuai metode
+  if(method==='qris') document.getElementById('qrisDiv').classList.remove('hidden');
+  if(method==='dana') document.getElementById('danaDiv').classList.remove('hidden');
+  if(method==='gopay') document.getElementById('gopayDiv').classList.remove('hidden');
+
+  // simpan data untuk WA
+  paymentDiv.dataset.username = username;
+  paymentDiv.dataset.password = password;
+  paymentDiv.dataset.method = method;
+};
+
+// Tombol Selesai → redirect ke wa.html
+const paymentDiv = document.getElementById('paymentDiv');
+document.getElementById('btnSelesai').onclick = () => {
+  const username = paymentDiv.dataset.username;
+  const password = paymentDiv.dataset.password;
+  const method = paymentDiv.dataset.method;
+
+  const waHTML = `wa.html?username=${encodeURIComponent(username)}&password=${encodeURIComponent(password)}&paket=${encodeURIComponent(productName)}&harga=${productPrice}&method=${method}`;
+  window.location.href = waHTML;
+};
 </script>
 
 </body>
-  </html>
+      </html>
