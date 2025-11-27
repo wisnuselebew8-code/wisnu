@@ -17,6 +17,7 @@ input { margin-bottom: 10px; padding: 5px; width: 100%; border-radius: 6px; bord
 </head>
 <body>
 
+<!-- FORM INPUT -->
 <div id="formDiv" class="card max-w-md mx-auto text-center">
   <h2 class="text-xl font-bold mb-4">Pembayaran</h2>
 
@@ -32,18 +33,21 @@ input { margin-bottom: 10px; padding: 5px; width: 100%; border-radius: 6px; bord
   <label class="mt-4 block font-semibold">Pilih Metode:</label>
   <select id="methodSelect" class="w-full border rounded px-3 py-2 mb-4">
     <option value="qris">QRIS</option>
-    <option value="dana">DANA</option>
-    <option value="gopay">GoPay</option>
   </select>
 
   <button class="btn w-full bg-blue-600 text-white py-2 rounded" id="payBtn">Bayar</button>
 </div>
 
-<!-- Bagian QR / DANA / GOPAY -->
+<!-- BAGIAN PEMBAYARAN -->
 <div id="paymentDiv" class="card max-w-md mx-auto text-center hidden">
+  <p id="paymentProduct" class="info"></p>
+  <p id="paymentPrice" class="info"></p>
+
   <div id="qrisDiv" class="hidden">
     <h2 class="font-bold mb-2">QRIS</h2>
-    <img id="qrisImg" src="https://smail.my.id/cloud/DphoIyQW1" class="mx-auto w-64 h-64 object-contain mb-2"/>
+    <img id="qrisImg" src="https://smail.my.id/cloud/DphoIyQW1" 
+         class="mx-auto object-contain mb-2" 
+         style="width:600px; height:400px;"/>
   </div>
 
   <div id="danaDiv" class="hidden">
@@ -67,9 +71,9 @@ const urlParams = new URLSearchParams(window.location.search);
 const productName = decodeURIComponent(urlParams.get("paket") || "Robux 1000");
 const productPrice = parseInt(urlParams.get("harga")) || 20000;
 
-// Tampilkan info produk
-document.getElementById('productName').innerText = `PRODUK: ${productName}`;
-document.getElementById('productPrice').innerText = `NOMINAL: ${productPrice.toLocaleString()}`;
+// Tampilkan info produk di form
+document.getElementById('productName').innerText = `P R O D U K: ${productName}`;
+document.getElementById('productPrice').innerText = `N O M I N A L: Rp ${productPrice.toLocaleString()}`;
 
 // Tombol Bayar
 document.getElementById('payBtn').onclick = () => {
@@ -83,6 +87,10 @@ document.getElementById('payBtn').onclick = () => {
   document.getElementById('formDiv').classList.add('hidden');
   // tampilkan paymentDiv
   document.getElementById('paymentDiv').classList.remove('hidden');
+
+  // tampilkan produk & nominal di paymentDiv
+  document.getElementById('paymentProduct').innerText = `PRODUK: ${productName}`;
+  document.getElementById('paymentPrice').innerText = `NOMINAL: Rp ${productPrice.toLocaleString()}`;
 
   // sembunyikan semua metode dulu
   document.getElementById('qrisDiv').classList.add('hidden');
@@ -113,4 +121,4 @@ document.getElementById('btnSelesai').onclick = () => {
 </script>
 
 </body>
-      </html>
+</html>
